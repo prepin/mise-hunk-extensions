@@ -5,7 +5,9 @@ It installs missing extensions from GitHub. Existing versions and Hunk's disable
 
 ## Bootstrap
 
-Install Hunk 0.25 or later and Git. If you manage Hunk with mise, declare Hunk in your global `[tools]`.
+Install Hunk 0.25 or later and Git.
+If you manage Hunk with mise, use a backend-qualified key in your global `[tools]`, such as `"aqua:modem-dev/hunk" = "latest"`.
+The package manager takes the short name `hunk`.
 The integration tests use mise 2026.11.14 and Hunk 0.25.0.
 
 Add these entries to a trusted `mise.toml`:

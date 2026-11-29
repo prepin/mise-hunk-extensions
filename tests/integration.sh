@@ -12,8 +12,9 @@ trap 'rm -rf -- "$tmp"' EXIT
 home="$tmp/home with space"
 config="$tmp/hunk config"
 installed="$config/hunk/extensions/installed"
-mkdir -p "$home" "$tmp/bin" "$tmp/project" "$tmp/upstream" "$tmp/runtime"
-install -m 755 "$root/tests/fixtures/hunk" "$tmp/bin/hunk"
+mkdir -p "$home" "$tmp/tool/bin" "$tmp/project" "$tmp/upstream" "$tmp/runtime"
+install -m 755 "$root/tests/fixtures/hunk" "$tmp/tool/bin/hunk"
+ln -s bin/hunk "$tmp/tool/hunk"
 
 run_git() {
     env -i HOME="$home" PATH="$test_path" GIT_CONFIG_NOSYSTEM=1 \
@@ -45,13 +46,13 @@ run_git config --global "url.file://$tmp/extensions/.insteadOf" https://github.c
 
 cd "$tmp/project"
 run_mise() {
-    env -i HOME="$home" PATH="$tmp/bin:$test_path" XDG_RUNTIME_DIR="$tmp/runtime" \
+    env -i HOME="$home" PATH="$test_path" XDG_RUNTIME_DIR="$tmp/runtime" \
         XDG_CONFIG_HOME="$config" XDG_STATE_HOME="$tmp/xdg-state" \
         GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file \
         MISE_CONFIG_DIR="$tmp/config" MISE_SYSTEM_CONFIG_DIR="$tmp/system" \
         MISE_GLOBAL_CONFIG_FILE="$tmp/global.toml" MISE_DATA_DIR="$tmp/data" \
         MISE_CACHE_DIR="$tmp/cache" MISE_STATE_DIR="${test_state:-$tmp/state}" MISE_ENV_CACHE=0 \
-        MISE_TRUSTED_CONFIG_PATHS="$tmp/project" REAL_HUNK="$hunk_bin" TEST_ROOT="$tmp" \
+        MISE_TRUSTED_CONFIG_PATHS="$tmp" REAL_HUNK="$hunk_bin" TEST_ROOT="$tmp" \
         "$mise_bin" "$@"
 }
 
@@ -74,6 +75,8 @@ fails_with() {
 
 printf '[bootstrap.plugins]\nhunk = "file://%s"\n' "$tmp/upstream" > mise.toml
 run_mise bootstrap plugins apply --yes
+printf '[tools]\n"aqua:modem-dev/hunk" = "0.25.0"\n' > "$tmp/global.toml"
+run_mise link 'aqua:modem-dev/hunk@0.25.0' "$tmp/tool"
 run_mise bootstrap packages status
 cat >> mise.toml <<'TOML'
 
