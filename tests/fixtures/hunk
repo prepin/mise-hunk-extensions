@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+case "$*" in
+    'extension list')
+        if [ -f "$TEST_ROOT/list-error" ] ||
+            { [ -f "$TEST_ROOT/recheck-error" ] &&
+              [ -d "$XDG_CONFIG_HOME/hunk/extensions/installed/.mise-bootstrap.lock" ]; }; then
+            printf '%s\n' 'fixture could not read inventory' >&2
+            exit 23
+        fi
+        if [ -f "$TEST_ROOT/bad-output" ]; then
+            printf '%s\n' 'unexpected output'
+            exit 0
+        fi
+        if [ "$MISE_STATE_DIR" = "$TEST_ROOT/other-state" ]; then
+            "$REAL_HUNK" "$@" || exit "$?"
+            touch "$TEST_ROOT/second-listed"
+            exit 0
+        fi
+        ;;
+    'extension install '*)
+        [ "$#" -eq 4 ] && [ "$4" = '--yes' ] || exit 24
+        printf '%s\n' "$3" >> "$TEST_ROOT/installs"
+        if [ "$3" = 'example/race' ]; then
+            touch "$TEST_ROOT/install-waiting"
+            attempts=200
+            while [ ! -f "$TEST_ROOT/release-install" ] && [ "$attempts" -gt 0 ]; do
+                attempts=$((attempts - 1))
+                sleep 0.05
+            done
+            [ -f "$TEST_ROOT/release-install" ] || exit 25
+        fi
+        ;;
+    *) exit 26 ;;
+esac
+
+exec "$REAL_HUNK" "$@"

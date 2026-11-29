@@ -1,0 +1,4 @@
+[package-manager]
+requires = ["hunk", "git", "sh", "awk", "grep", "mkdir", "rmdir", "sleep"]
+supports_version_pins = false
+os = ["linux", "macos"]
